@@ -1,0 +1,10 @@
+# Lightweight set for tests/CI: no PyTorch / sentence-transformers (tests use fake embeddings)
+anthropic>=2.20
+langchain-core>=1.0
+langchain-text-splitters>=1.0
+faiss-cpu>=1.8
+numpy>=1.26
+pypdf>=5.0
+python-dotenv>=1.0
+pytest>=8.0
+ruff>=0.6

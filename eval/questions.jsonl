@@ -1,0 +1,24 @@
+{"question": "How many days of paid annual leave do employees get?", "expected_source": "employee_handbook.md"}
+{"question": "What is the notice period during probation?", "expected_source": "employee_handbook.md"}
+{"question": "How long does expense reimbursement take?", "expected_source": "employee_handbook.md"}
+{"question": "How many days a week can I work from home?", "expected_source": "employee_handbook.md"}
+{"question": "Do I need a medical certificate for sick leave?", "expected_source": "employee_handbook.md"}
+{"question": "How much does the Pro plan cost per month?", "expected_source": "product_faq.md"}
+{"question": "How are my notes protected?", "expected_source": "product_faq.md"}
+{"question": "Can I get a refund on my subscription?", "expected_source": "product_faq.md"}
+{"question": "How much storage does the free plan include?", "expected_source": "product_faq.md"}
+{"question": "How long must a password be?", "expected_source": "it_security_policy.md"}
+{"question": "Which apps require two-factor login?", "expected_source": "it_security_policy.md"}
+{"question": "What should I do if my laptop is stolen?", "expected_source": "it_security_policy.md"}
+{"question": "Can I install my own software on a work computer?", "expected_source": "it_security_policy.md"}
+{"question": "How far in advance should I book a flight?", "expected_source": "travel_policy.md"}
+{"question": "What is the meal allowance on an international trip?", "expected_source": "travel_policy.md"}
+{"question": "What is the hotel limit in a metro city?", "expected_source": "travel_policy.md"}
+{"question": "When can I fly business class?", "expected_source": "travel_policy.md"}
+{"question": "Which version added dark mode?", "expected_source": "release_notes.md"}
+{"question": "When were shared team notebooks introduced?", "expected_source": "release_notes.md"}
+{"question": "Is Android 9 still supported?", "expected_source": "release_notes.md"}
+{"question": "Can I use the app without internet?", "expected_source": "release_notes.md"}
+{"question": "Are expenses for client meetings reimbursed?", "expected_source": "employee_handbook.md"}
+{"question": "Is two-factor authentication available for CloudNote accounts?", "expected_source": "product_faq.md"}
+{"question": "Is medical cover included when travelling abroad?", "expected_source": "travel_policy.md"}
