@@ -14,6 +14,9 @@ def _env(name: str, default: str) -> str:
 
 @dataclass(frozen=True)
 class Settings:
+    # auto | claude | groq | extractive  (see rag/llm.py)
+    llm_provider: str = field(default_factory=lambda: _env("RAG_LLM_PROVIDER", "auto"))
+    groq_model: str = field(default_factory=lambda: _env("RAG_GROQ_MODEL", "llama-3.3-70b-versatile"))
     # Claude model used to generate answers
     llm_model: str = field(default_factory=lambda: _env("RAG_LLM_MODEL", "claude-opus-5-5"))
     llm_effort: str = field(default_factory=lambda: _env("RAG_LLM_EFFORT", "medium"))

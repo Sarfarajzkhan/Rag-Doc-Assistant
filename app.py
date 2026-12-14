@@ -1,12 +1,12 @@
 """Streamlit chat UI: upload documents, index them, and chat with citations."""
 
+import os
 import tempfile
 from pathlib import Path
 
-import anthropic
 import streamlit as st
 
-from rag.llm import MissingAPIKeyError
+from rag.llm import MissingAPIKeyError, resolve_provider
 from rag.loaders import SUPPORTED
 from rag.pipeline import RAGPipeline
 from rag.prompt import source_label
@@ -25,6 +25,14 @@ def get_pipeline() -> RAGPipeline:
         rag.save()
     return rag
 
+
+# Streamlit Cloud keeps keys in st.secrets; expose them as env vars for the SDKs
+for _key in ("GROQ_API_KEY", "ANTHROPIC_API_KEY", "RAG_LLM_PROVIDER"):
+    try:
+        if _key in st.secrets and not os.getenv(_key):
+            os.environ[_key] = str(st.secrets[_key])
+    except Exception:  # no secrets file configured
+        pass
 
 rag = get_pipeline()
 st.session_state.setdefault("messages", [])
@@ -49,6 +57,8 @@ with st.sidebar:
         st.success(f"Indexed {n} chunks from {len(files)} file(s)")
     st.caption(f"Chunks in index: **{len(rag.store) if rag.store else 0}**")
     use_mmr = st.toggle("Diverse results (MMR)", value=True)
+    _labels = {"groq": "Llama 3.3 70B (Groq)", "claude": "Claude", "extractive": "Retrieval only (no LLM)"}
+    st.caption(f"Answer engine: **{_labels.get(resolve_provider(), resolve_provider())}**")
     if st.button("Clear chat", use_container_width=True):
         st.session_state.messages = []
 
@@ -90,13 +100,10 @@ if question := st.chat_input("Ask a question about your documents"):
                     for n, hit in enumerate(hits, start=1):
                         st.markdown(f"**[{n}] {source_label(hit)}** · similarity {hit.score:.2f}")
                         st.caption(hit.document.page_content[:500])
-        except (MissingAPIKeyError, anthropic.AuthenticationError):
-            st.error("Set a valid ANTHROPIC_API_KEY in your environment or .env file.")
+        except MissingAPIKeyError as e:
+            st.error(f"{e}. Add it to your environment, .env file or Streamlit secrets.")
             st.stop()
-        except anthropic.APIConnectionError:
-            st.error("Could not reach the Anthropic API. Check your internet connection.")
-            st.stop()
-        except anthropic.APIStatusError as e:
-            st.error(f"API error {e.status_code}: {e.message}")
+        except Exception as e:  # provider/network errors from the LLM SDKs
+            st.error(f"The answer service failed: {type(e).__name__}: {e}")
             st.stop()
     st.session_state.messages += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]

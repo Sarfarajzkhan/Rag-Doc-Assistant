@@ -2,7 +2,7 @@
 
 <p align="center">
   Chat with your own PDFs and notes. Answers come <b>only</b> from your documents, with numbered source citations.<br/>
-  Built with Retrieval-Augmented Generation (RAG): LangChain · Hugging Face embeddings · FAISS · Claude API · Streamlit
+  Built with Retrieval-Augmented Generation (RAG): LangChain · Hugging Face embeddings · FAISS · Llama 3 (Groq) / Claude · Streamlit
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white" />
   <img src="https://img.shields.io/badge/Hugging%20Face-Embeddings-FFD21E?style=flat-square&logo=huggingface&logoColor=black" />
   <img src="https://img.shields.io/badge/FAISS-Vector%20Search-0467DF?style=flat-square" />
-  <img src="https://img.shields.io/badge/Claude-Anthropic%20API-D97757?style=flat-square&logo=anthropic&logoColor=white" />
+  <img src="https://img.shields.io/badge/LLM-Llama%203.3%20%7C%20Claude-F55036?style=flat-square" />
   <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" />
   <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" />
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" />
@@ -113,7 +113,8 @@ Here is what happens for the question *"How many paid leave days do employees ge
 - 🚀 **Ready-to-try demo:** sample documents are indexed automatically on first start, with a per-session question limit to protect the API budget
 - 🔖 **Grounded answers with citations** to file name and page number
 - 🎯 **MMR re-ranking** for diverse, non-duplicate context, plus a **relevance threshold** that refuses off-topic questions
-- 🔒 **Refusal fallback:** uses the Claude API's server-side fallback so a declined request is retried on a fallback model in the same call
+- 🔌 **Pluggable answer engine:** free Llama 3.3 70B on Groq, Claude, or a **no-LLM retrieval-only mode** that runs 100% free and offline
+- 🔒 **Refusal fallback:** with Claude, uses the API's server-side fallback so a declined request is retried on a fallback model in the same call
 - 📊 **Retrieval evaluation** script reporting **Hit Rate@k** and **MRR** on a labelled question set
 - 🧪 **Unit tests** that run offline with deterministic fake embeddings (no GPU, no API key)
 - 🐳 **Dockerfile** (CPU-only PyTorch, non-root user, health check) and **GitHub Actions CI** (lint, tests, Docker build)
@@ -123,7 +124,7 @@ Here is what happens for the question *"How many paid leave days do employees ge
 | Layer | Technology |
 |---|---|
 | Language | Python 3.12 |
-| LLM | Claude (`claude-opus-5-5`) via the official Anthropic Python SDK, streaming |
+| LLM | Pluggable: Llama 3.3 70B via Groq (free tier), Claude via the Anthropic SDK, or retrieval-only (no LLM); all streaming |
 | Orchestration | LangChain (`Document`, `RecursiveCharacterTextSplitter`, embeddings interface) |
 | Embeddings | Hugging Face `sentence-transformers/all-MiniLM-L6-v2` (local, CPU) |
 | Vector store | FAISS (`IndexFlatIP`, cosine similarity) with a custom MMR implementation |
@@ -144,7 +145,7 @@ Rag-Doc-Assistant/
 │   ├── embeddings.py       # Hugging Face embeddings (lazy import)
 │   ├── vector_store.py     # FAISS store: cosine search, MMR, save/load
 │   ├── prompt.py           # system prompt + numbered source context
-│   ├── llm.py              # Claude streaming answer generation
+│   ├── llm.py              # Answer generation: Groq / Claude / retrieval-only
 │   ├── pipeline.py         # ingest → retrieve → generate
 │   └── evaluate.py         # Hit Rate@k and MRR
 ├── data/sample/            # sample documents to try it out
@@ -158,7 +159,7 @@ Rag-Doc-Assistant/
 
 ### Prerequisites
 - Python 3.11+
-- An Anthropic API key (only needed for generating answers; indexing and retrieval run locally)
+- Optional: a free [Groq API key](https://console.groq.com/keys) for generated answers. Without any key the app still works in retrieval-only mode.
 
 ### Install
 ```bash
@@ -167,14 +168,14 @@ cd Rag-Doc-Assistant
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt   # pulls the small CPU-only PyTorch build
-cp .env.example .env    # then put your ANTHROPIC_API_KEY in .env
+cp .env.example .env    # optional: put a free GROQ_API_KEY in .env
 ```
 
 ### Deploy free on Streamlit Community Cloud
 1. Fork or push this repo to GitHub.
 2. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub and click **Create app**.
 3. Choose this repo, branch `main`, main file `app.py`; under **Advanced settings** pick Python 3.12.
-4. In **Secrets**, add `ANTHROPIC_API_KEY = "your-key"` (optionally `RAG_MAX_QUESTIONS = "10"`).
+4. Optional: in **Secrets**, add `GROQ_API_KEY = "your-free-key"` for generated answers. With no secrets the app runs in free retrieval-only mode.
 5. Deploy. The first start downloads the embedding model (about a minute), then the sample documents are ready to query.
 
 No database is needed: the FAISS index is a file rebuilt from the documents, and uploaded files live only for the visitor's session.
@@ -238,7 +239,10 @@ All settings can be changed in `.env`:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | – | Claude API key (required for answers) |
+| `RAG_LLM_PROVIDER` | `auto` | `auto`, `groq`, `claude` or `extractive` (auto picks Claude, then Groq, then retrieval-only by which key is set) |
+| `GROQ_API_KEY` | – | Free Groq key for Llama answers |
+| `RAG_GROQ_MODEL` | `llama-3.3-70b-versatile` | Groq model |
+| `ANTHROPIC_API_KEY` | – | Optional Claude key |
 | `RAG_LLM_MODEL` | `claude-opus-5-5` | Claude model used for answers |
 | `RAG_LLM_EFFORT` | `medium` | Reasoning effort: `low`, `medium`, `high` |
 | `RAG_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
@@ -249,7 +253,7 @@ All settings can be changed in `.env`:
 | `RAG_MAX_QUESTIONS` | `10` | Questions per browser session in the web app (`0` = unlimited) |
 
 ## 🧩 Design Decisions
-- **Local embeddings, hosted LLM:** embedding every chunk is the high-volume step, so it runs free on CPU; only the final answer uses a paid API call.
+- **Local embeddings, hosted LLM:** embedding every chunk is the high-volume step, so it runs free on CPU; only the final answer calls an LLM, and that step is swappable (free Groq tier, Claude, or none).
 - **FAISS used directly** instead of a wrapper, to keep full control of normalization, MMR and persistence (and to avoid the deprecated `langchain-community` package).
 - **Numbered sources + "say you don't know" instruction** keep answers grounded and easy to verify.
 - **Similarity threshold** stops the model from answering off-topic questions from weakly related text.

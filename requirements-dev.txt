@@ -1,5 +1,6 @@
 # Lightweight set for tests/CI: no PyTorch / sentence-transformers (tests use fake embeddings)
 anthropic>=2.20
+groq>=0.30
 langchain-core>=1.0
 langchain-text-splitters>=1.0
 faiss-cpu>=1.8
