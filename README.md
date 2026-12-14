@@ -16,6 +16,11 @@
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" />
 </p>
 
+<p align="center">
+  <a href="https://sarfaraj-rag-assistant.streamlit.app"><img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Open in Streamlit" /></a><br/>
+  <b>Live demo:</b> <a href="https://sarfaraj-rag-assistant.streamlit.app">sarfaraj-rag-assistant.streamlit.app</a>
+</p>
+
 ---
 
 ## 📋 Table of Contents
@@ -110,7 +115,7 @@ Here is what happens for the question *"How many paid leave days do employees ge
 ## ✨ Features
 - 💬 **Chat UI** (Streamlit) with streaming answers, conversation memory and an expandable list of sources with similarity scores
 - 📎 **Upload PDF, Markdown and text files** and build the index from the browser
-- 🚀 **Ready-to-try demo:** sample documents are indexed automatically on first start, with a per-session question limit to protect the API budget
+- 🚀 **Ready-to-try demo:** sample documents are indexed automatically on first start, with a per-session question limit; the hosted demo runs at zero cost
 - 🔖 **Grounded answers with citations** to file name and page number
 - 🎯 **MMR re-ranking** for diverse, non-duplicate context, plus a **relevance threshold** that refuses off-topic questions
 - 🔌 **Pluggable answer engine:** free Llama 3.3 70B on Groq, Claude, or a **no-LLM retrieval-only mode** that runs 100% free and offline
