@@ -8,6 +8,7 @@ Provider is chosen by RAG_LLM_PROVIDER (default "auto"):
 """
 
 import os
+import re
 from collections.abc import Iterator
 
 from .config import settings
@@ -48,7 +49,8 @@ def _extractive_answer(hits: list[Hit]) -> Iterator[str]:
     """No generation: show the most relevant passages verbatim, with their sources."""
     yield "**Most relevant passages from your documents:**\n\n"
     for n, hit in enumerate(hits[:3], start=1):
-        text = " ".join(hit.document.page_content.split())
+        # drop markdown heading marks so they don't render as giant headings inside the quote
+        text = " ".join(re.sub(r"(?m)^\s*#+\s*", "", hit.document.page_content).split())
         yield f"**[{n}] {source_label(hit)}**\n\n> {text}\n\n"
     yield "_Retrieval-only mode: add a free `GROQ_API_KEY` to get generated answers with citations._"
 
